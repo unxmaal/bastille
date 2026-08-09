@@ -1,0 +1,47 @@
+# bastille configuration. Copy to bastille.conf and edit:
+#
+#   cp bastille.conf.example bastille.conf
+#
+# Every path below is yours to set. Nothing else in the repo hardcodes one.
+
+# Name of the Lima instance.
+VM_NAME="bastille"
+
+# The single host directory shared into the VM: writable, mounted at the same
+# absolute path inside the guest. This is the agent's entire blast radius.
+# bastille itself must live somewhere under this directory, and so must
+# anything referenced by DOTFILES or UV_TOOLS.
+PROJECTS="$HOME/projects"
+
+# VM resources.
+CPUS=6
+MEMORY="12GiB"
+DISK="60GiB"
+
+# Extra apt packages, space separated. The base set is git, tmux, ripgrep, fd,
+# jq, curl, unzip, build-essential, pkg-config, python3, vim, less, locales.
+APT_EXTRA=""
+
+# Optional guest tools, space separated. Supported: starship atuin
+GUEST_TOOLS=""
+
+# Login shell for the guest user. Empty keeps the image default (bash).
+LOGIN_SHELL=""
+
+# Local project directories to `uv tool install` in the guest, space separated.
+# Use this for CLIs that your hooks or MCP config shell out to by name — they
+# must resolve on the guest's PATH or they fail silently.
+UV_TOOLS=""
+
+# Dotfiles repo to link into the guest home. Empty skips all dotfile handling.
+DOTFILES=""
+# What to link, as src:dest pairs. src is relative to DOTFILES, dest is relative
+# to the guest home. These are symlinks into the shared mount, so editing them
+# from inside the VM edits the originals.
+DOTFILE_LINKS=""
+# Install tpm and whatever plugins the linked tmux.conf declares.
+TMUX_PLUGINS=false
+
+# Optional HTTP endpoint that verify.sh probes from inside the guest, to prove
+# the VM can reach a service on your network. Any response beats none.
+VERIFY_URL=""
