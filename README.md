@@ -1,4 +1,4 @@
-# claude-vm
+# bastille
 
 A Linux VM to run Claude Code in, with `--dangerously-skip-permissions`, long
 enough to finish something unsupervised. `~/projects` is shared with the Mac.
@@ -23,6 +23,21 @@ Then:
 `cvm` starts the VM if needed, drops into the project directory, and runs claude
 under tmux. Detach with `C-a d`; re-run `cvm` on the same directory to re-attach.
 Extra args pass through (`cvm . --resume`).
+
+`./verify.sh` asserts the box is shaped the way this file claims — containment,
+mount round-trip, PATH, dotfiles, knowledge server. Run it after any change.
+
+## Naming
+
+The project is **bastille**. Two things still say otherwise and are safe to leave
+until you want to deal with them:
+
+- The **directory** is still `claude-vm/`. `guest-setup.sh` and `cvm` locate
+  themselves at runtime, so renaming it breaks exactly one line — the
+  `exec …/guest-setup.sh` path in the `provision` block of `claude-vm.yaml`.
+- The **Lima instance** is named `claude` (`limactl list`). Lima has no rename;
+  changing it means recreating the VM and logging in again. `CLAUDE_VM=name`
+  overrides the instance `cvm` talks to if you ever do.
 
 ## Dotfiles
 
@@ -52,12 +67,12 @@ Running `cvm` from inside tmux on the Mac nests two sessions that both answer to
 
 ## No sandbox inside the VM
 
-The VM is the box. Adding a `systemd-run` confinement layer inside it would
+The VM is the bastille. Adding a `systemd-run` confinement layer inside it would
 protect a machine that is already disposable — `limactl delete claude` and a
 rebuild is minutes — while breaking builds in ways that cost real debugging
 time. Mount scope is the only confinement worth configuring here.
 
-## What the box does not cover
+## What the walls do not cover
 
 **`/Users/eric/projects` is mounted writable and is the entire blast radius.**
 Anything written there is written on the Mac. `rm -rf` inside the VM deletes host
@@ -72,8 +87,8 @@ What follows from that:
   This config drops that mount entirely.
 - **No SSH agent forwarding**, so the VM cannot push to your remotes. It can
   still commit locally. If you want it to push, give it its own deploy key or a
-  scoped `gh` token rather than forwarding yours — a force-push escapes the box
-  in a way a deleted file does not.
+  scoped `gh` token rather than forwarding yours — a force-push escapes the
+  bastille in a way a deleted file does not.
 - **Egress is open.** The VM reaches the LAN and the internet. Every `.env`,
   `terraform.tfvars`, and credential sitting anywhere under `~/projects` is
   readable and exfiltratable. That is no worse than running on the Mac, but the
@@ -117,8 +132,10 @@ drags.
 
 ## Sizing
 
-6 vCPU / 12 GiB / 60 GiB disk, against a 10-core, 32 GB host.
+6 vCPU / 12 GiB / 60 GiB disk, against a 10-core, 32 GB host. The VM was 2.9 GB
+on disk after provisioning.
 
-The disk is sparse but the Mac has **~40 GiB free**, so the VM can only grow into
-about that much before both machines are in trouble. Watch it, or free space
-first.
+The disk is sparse, and it lives in `~/.lima`, which churns. If free space starts
+disappearing again, check `tmutil listlocalsnapshots /` before believing a delete
+freed anything — APFS snapshots pin deleted blocks, and 17 hourly snapshots once
+hid 99 GB.

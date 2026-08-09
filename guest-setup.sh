@@ -8,6 +8,8 @@ set -euo pipefail
 PROJECTS="/Users/eric/projects"
 DOT="$PROJECTS/github/unxmaal/dotfiles"
 BIN="$HOME/.local/bin"
+# Derived, not hardcoded, so renaming this directory doesn't break the script.
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 export PATH="$BIN:$PATH"
 
 [ -d "$DOT" ] || { echo "guest-setup: dotfiles not found at $DOT" >&2; exit 1; }
@@ -73,7 +75,7 @@ EOF
 # that file, and a plain cp would drop them. The repo file wins for the keys it
 # declares, so editing it and re-running is how you change guest defaults.
 mkdir -p "$HOME/.claude"
-seed="$PROJECTS/github/unxmaal/claude-vm/guest-claude-settings.json"
+seed="$HERE/guest-claude-settings.json"
 existing="$HOME/.claude/settings.json"
 [ -f "$existing" ] || echo '{}' > "$existing"
 jq -s '.[0] * .[1]' "$existing" "$seed" > "$existing.tmp" && mv "$existing.tmp" "$existing"
